@@ -5324,17 +5324,30 @@
             "type": "string",
             "title": "E",
             "description": "Exponent - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.3.1"
+          },
+          "crv": {
+            "type": "string",
+            "title": "Crv",
+            "description": "Curve, `P-256` for an EC key or `Ed25519` for an OKP key - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.2.1.1 and https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
+          },
+          "x": {
+            "type": "string",
+            "title": "X",
+            "description": "X coordinate of an EC key, or the public key of an OKP key - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.2.1.2 and https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
+          },
+          "y": {
+            "type": "string",
+            "title": "Y",
+            "description": "Y coordinate of an EC key - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.2.1.3"
           }
         },
         "type": "object",
         "required": [
           "kid",
-          "kty",
-          "n",
-          "e"
+          "kty"
         ],
         "title": "PublicKey",
-        "description": "Public key for verifying Access Token JWTs\n\nThis is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4"
+        "description": "Public key for verifying Access Token JWTs\n\nThis is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4\n\nWhich other members a key has depends on its `kty`: an `RSA` key has `n` and `e`; an `EC` key has `crv`, `x` and `y`;\nan `OKP` key has `crv` and `x`.  Members that do not apply to a key's type are left out of the response."
       },
       "PublicKeyList": {
         "properties": {
