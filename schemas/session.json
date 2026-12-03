@@ -10359,6 +10359,14 @@
             "type": "number",
             "title": "Mu",
             "description": "Ticket's group mu for this rank"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/RankMemberData"
+            },
+            "type": "array",
+            "title": "Members",
+            "description": "Per-player ratings for this rank, for the players whose rating the ticket carried (players with a default rating have none)"
           }
         },
         "type": "object",
@@ -10366,6 +10374,31 @@
           "rank_uuid"
         ],
         "title": "RankData"
+      },
+      "RankMemberData": {
+        "properties": {
+          "player_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Player Uuid",
+            "description": "Player on the ticket"
+          },
+          "mu": {
+            "type": "number",
+            "title": "Mu",
+            "description": "Player's mu for this rank"
+          },
+          "sigma": {
+            "type": "number",
+            "title": "Sigma",
+            "description": "Player's sigma for this rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_uuid"
+        ],
+        "title": "RankMemberData"
       },
       "Region": {
         "properties": {

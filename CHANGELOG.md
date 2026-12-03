@@ -1,3 +1,162 @@
+## Changes for Wed Dec  2 19:36:48 EST 2026
+### New Endpoints: None
+-----------------------
+
+### Deleted Endpoints: None
+---------------------------
+
+### Modified Endpoints: 8
+-------------------------
+POST /sanctions/v2/player/{player_uuid}/reports
+- Description changed from 'Create a new report for a target player
+Required Permissions:
+If `source_player_uuid` is not provided, or is the same as the active player: any of: `sanction:*`, `sanction:report:create:any`, `sanction:report:create:self`
+Otherwise: any of: `sanction:*`, `sanction:report:create:any`' to 'Create a new report for a target player
+Required Permissions:
+If `source_player_uuid` is not provided, or is the same as the active player: any of: `sanction:report:create:any`, `sanction:report:create:self`, `sanction:*`
+Otherwise: any of: `sanction:report:create:any`, `sanction:*`'
+
+POST /session/v1/platform/{platform}/platform-session/{platform_session_id_base64}/player/me
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Properties changed
+            - Modified property: matchmaking_results
+              - Property 'AllOf' changed
+                - Modified schema: subschema #1: MatchmakingResults
+                  - Properties changed
+                    - Modified property: ticket_data
+                      - Items changed
+                        - Properties changed
+                          - Modified property: rank_data
+                            - Items changed
+                              - Properties changed
+                                - New property: members
+
+POST /session/v1/platform/{platform}/platform-session/{platform_session_id_base64}/player/{player_uuid}
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Properties changed
+            - Modified property: matchmaking_results
+              - Property 'AllOf' changed
+                - Modified schema: subschema #1: MatchmakingResults
+                  - Properties changed
+                    - Modified property: ticket_data
+                      - Items changed
+                        - Properties changed
+                          - Modified property: rank_data
+                            - Items changed
+                              - Properties changed
+                                - New property: members
+
+GET /session/v1/session/allocation/{allocation_id}
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Properties changed
+            - Modified property: matchmaking_results
+              - Property 'AllOf' changed
+                - Modified schema: subschema #1: MatchmakingResults
+                  - Properties changed
+                    - Modified property: ticket_data
+                      - Items changed
+                        - Properties changed
+                          - Modified property: rank_data
+                            - Items changed
+                              - Properties changed
+                                - New property: members
+
+GET /session/v1/session/{session_id}
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Properties changed
+            - Modified property: matchmaking_results
+              - Property 'AllOf' changed
+                - Modified schema: subschema #1: MatchmakingResults
+                  - Properties changed
+                    - Modified property: ticket_data
+                      - Items changed
+                        - Properties changed
+                          - Modified property: rank_data
+                            - Items changed
+                              - Properties changed
+                                - New property: members
+
+PATCH /session/v1/session/{session_id}
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Properties changed
+            - Modified property: matchmaking_results
+              - Property 'AllOf' changed
+                - Modified schema: subschema #1: MatchmakingResults
+                  - Properties changed
+                    - Modified property: ticket_data
+                      - Items changed
+                        - Properties changed
+                          - Modified property: rank_data
+                            - Items changed
+                              - Properties changed
+                                - New property: members
+
+GET /users/v1/publickeys
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Properties changed
+            - Modified property: keys
+              - Items changed
+                - Description changed from 'Public key for verifying Access Token JWTs
+
+This is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4' to 'Public key for verifying Access Token JWTs
+
+This is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4
+
+Which other members a key has depends on its `kty`: an `RSA` key has `n` and `e`; an `EC` key has `crv`, `x` and `y`;
+an `OKP` key has `crv` and `x`.  Members that do not apply to a key's type are left out of the response.'
+                - Required changed
+                  - Deleted required property: e
+                  - Deleted required property: n
+                - Properties changed
+                  - New property: crv
+                  - New property: x
+                  - New property: y
+
+GET /users/v1/publickeys/{key_id}
+- Responses changed
+  - Modified response: 200
+    - Content changed
+      - Modified media type: application/json
+        - Schema changed
+          - Description changed from 'Public key for verifying Access Token JWTs
+
+This is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4' to 'Public key for verifying Access Token JWTs
+
+This is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4
+
+Which other members a key has depends on its `kty`: an `RSA` key has `n` and `e`; an `EC` key has `crv`, `x` and `y`;
+an `OKP` key has `crv` and `x`.  Members that do not apply to a key's type are left out of the response.'
+          - Required changed
+            - Deleted required property: e
+            - Deleted required property: n
+          - Properties changed
+            - New property: crv
+            - New property: x
+            - New property: y
 ## Changes for Thu Nov 12 03:10:44 PM EST 2026
 ### New Endpoints: None
 -----------------------
