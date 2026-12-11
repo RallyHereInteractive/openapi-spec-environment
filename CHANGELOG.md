@@ -1,3 +1,42 @@
+## Changes for Fri Dec 11 15:27:26 EST 2026
+### New Endpoints: 3
+--------------------
+GET /session/v1/publickeys  
+GET /session/v1/publickeys/{key_id}  
+POST /session/v1/session/{session_id}/player/me/instance/join-token  
+
+### Deleted Endpoints: None
+---------------------------
+
+### Modified Endpoints: 2
+-------------------------
+POST /session/v1/session/{session_id}/instance
+- Request body changed
+  - Content changed
+    - Modified media type: application/json
+      - Schema changed
+        - Properties changed
+          - Modified property: instance_request_template_id
+            - Description changed from 'Which instance request template should be used to request this instance. Takes priority over instance_startup_params and host_type' to 'Instance request template to build the instance from. Fields set on this request override the template's values: custom_data is merged into the template's custom_data, and every other field (such as instance_startup_params and host_type) replaces the template's value. An overriding instance_startup_params is not checked against the template's map selection list.'
+
+POST /session/v2/session/{session_id}/player/{player_uuid}:promote
+- Description changed from 'Invite a player to the session
+
+Required Permissions:
+
+- For any player (including themselves) any of: `session:*`, `session:promote:any`, `session:promote:self`
+
+
+
+Required Session Permissions: `session_admin` for users that do not have the `session:promote:any` auth permission' to 'Promote a player in the session to leader. The current leader, if any, becomes a member
+
+Required Permissions:
+
+- For any player (including themselves) any of: `session:*`, `session:promote:any`, `session:promote:self`
+
+
+
+Required Session Permissions: `session_admin` (the session's current leader) for users that do not have the `session:promote:any` or `session:*` auth permission'
 ## Changes for Wed Dec  2 19:36:48 EST 2026
 ### New Endpoints: None
 -----------------------
