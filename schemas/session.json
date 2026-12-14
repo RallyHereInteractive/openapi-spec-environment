@@ -178,7 +178,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Cursor",
               "default": 0
             },
@@ -189,8 +189,8 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0,
+              "maximum": 50,
+              "minimum": 1,
               "title": "Page Size",
               "default": 50
             },
@@ -662,7 +662,7 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Team Id"
             },
             "name": "team_id",
@@ -1675,6 +1675,201 @@
             "HTTPBearerHeadersOrCookie": []
           }
         ]
+      }
+    },
+    "/v1/session/{session_id}/player/me/instance/join-token": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Create Instance Join Token",
+        "description": "Get a short-lived, signed token for connecting to the session's current instance. The host of the instance verifies it with the\npublic keys from `/v1/publickeys`, and reads the player, session, instance and team from it.\n\nRequest one right before connecting, and a new one for every attempt to join.\n\nRequired Permissions: none, but the requesting player must be a leader or member of the session",
+        "operationId": "create_instance_join_token",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Session Id"
+            },
+            "name": "session_id",
+            "in": "path"
+          },
+          {
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "title": "Refresh Ttl",
+              "default": true
+            },
+            "name": "refresh_ttl",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstanceJoinTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceJoinTokenResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HzApiErrorModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HzApiErrorModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HzApiErrorModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HzApiErrorModel"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HzApiErrorModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearerHeadersOrCookie": []
+          }
+        ]
+      }
+    },
+    "/v1/publickeys": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Get All Join Token Public Keys",
+        "description": "Get all public keys that instance join tokens can currently be verified with. The list is empty when join tokens are not configured.\n\nThere can be several keys, for example while the signing key is being replaced. Accept a token signed by any of them, using the\nkey whose `kid` is in the token's header.\n\nThese are not the keys for access tokens.",
+        "operationId": "get_all_join_token_public_keys",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinTokenPublicKeyList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/publickeys/{key_id}": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Get Join Token Public Key By Id",
+        "description": "Get a current public key for verifying instance join tokens by `key_id`.",
+        "operationId": "get_join_token_public_key_by_id",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key Id"
+            },
+            "name": "key_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinTokenPublicKey"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HzApiErrorModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/platform/{platform}/platform-session/{platform_session_id_base64}/session/{session_id}": {
@@ -2748,7 +2943,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Cursor",
               "default": 0
             },
@@ -2759,8 +2954,8 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0,
+              "maximum": 50,
+              "minimum": 1,
               "title": "Page Size",
               "default": 50
             },
@@ -3423,7 +3618,7 @@
           "Sessions"
         ],
         "summary": "Promote Player By Uuid V2",
-        "description": "Invite a player to the session\n\nRequired Permissions:\n\n- For any player (including themselves) any of: `session:*`, `session:promote:any`, `session:promote:self`\n\n\n\nRequired Session Permissions: `session_admin` for users that do not have the `session:promote:any` auth permission",
+        "description": "Promote a player in the session to leader. The current leader, if any, becomes a member\n\nRequired Permissions:\n\n- For any player (including themselves) any of: `session:*`, `session:promote:any`, `session:promote:self`\n\n\n\nRequired Session Permissions: `session_admin` (the session's current leader) for users that do not have the `session:promote:any` or `session:*` auth permission",
         "operationId": "promote_player_by_uuid_v2",
         "parameters": [
           {
@@ -4980,7 +5175,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Cursor",
               "default": 0
             },
@@ -4991,8 +5186,8 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0,
+              "maximum": 50,
+              "minimum": 1,
               "title": "Page Size",
               "default": 50
             },
@@ -5072,7 +5267,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Cursor",
               "default": 0
             },
@@ -5083,8 +5278,8 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0,
+              "maximum": 50,
+              "minimum": 1,
               "title": "Page Size",
               "default": 50
             },
@@ -5636,7 +5831,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Cursor",
               "default": 0
             },
@@ -5647,8 +5842,8 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0,
+              "maximum": 50,
+              "minimum": 1,
               "title": "Page Size",
               "default": 50
             },
@@ -5729,7 +5924,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0.0,
+              "minimum": 0,
               "title": "Page Num",
               "default": 0
             },
@@ -5740,8 +5935,8 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0,
+              "maximum": 50,
+              "minimum": 1,
               "title": "Page Size",
               "default": 50
             },
@@ -6959,7 +7154,7 @@
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "ID of the team being effected in this event"
           },
@@ -7244,13 +7439,13 @@
         "properties": {
           "players_required": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Players Required",
             "description": "The number of players we want to backfill"
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Id for the team that requires backfilled players"
           }
@@ -7306,7 +7501,7 @@
         "properties": {
           "cursor": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Cursor",
             "description": "Cursor to continue iterating through browser sessions. 0 means we have returned the last entry"
           },
@@ -7346,14 +7541,14 @@
           },
           "player_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Player Count",
             "description": "Number of players actively in this session"
           },
           "max_player_count": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Max Player Count",
             "description": "Maximum number of players that can be in this session"
           },
@@ -7514,7 +7709,7 @@
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "ID of the team being effected in this event"
           },
@@ -7932,7 +8127,7 @@
           },
           "deserter_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Deserter Count",
             "description": "The number of times a player has deserted before the expiration"
           },
@@ -8118,21 +8313,21 @@
             "exclusiveMinimum": true,
             "title": "Cadence Seconds",
             "description": "How often we expect instance health checks to occur",
-            "minimum": 0.0
+            "minimum": 0
           },
           "unhealthy_health_check_percentage": {
             "type": "number",
             "exclusiveMinimum": true,
             "title": "Unhealthy Health Check Percentage",
             "description": "What percentage of health checks must be missing before an instance's status becomes unhealthy",
-            "minimum": 0.0
+            "minimum": 0
           },
           "missed_checks_before_unknown": {
             "type": "integer",
             "exclusiveMinimum": true,
             "title": "Missed Checks Before Unknown",
             "description": "How many health checks we must miss in a row before an instance's status becomes unknown",
-            "minimum": 0.0
+            "minimum": 0
           }
         },
         "type": "object",
@@ -8390,6 +8585,45 @@
         "title": "InstanceInfoUpdate",
         "description": "A request body to update the instance resource in a session"
       },
+      "InstanceJoinTokenRequest": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Instance Id",
+            "description": "The instance that the player is about to join. Must be the session's current instance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance_id"
+        ],
+        "title": "InstanceJoinTokenRequest",
+        "description": "Request for a token to connect to a session's instance"
+      },
+      "InstanceJoinTokenResponse": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token",
+            "description": "Signed token (JWT) to send to the host of the instance when connecting"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time Zone Aware Datetime",
+            "description": "Datetime that enforces that a timezone is given. Unix timestamps are allowed and forced into the UTC time zone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "expires_at"
+        ],
+        "title": "InstanceJoinTokenResponse",
+        "description": "A token to connect to a session's instance"
+      },
       "InstanceJoinableStatus": {
         "type": "string",
         "enum": [
@@ -8496,7 +8730,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Instance Request Template Id",
-            "description": "Which instance request template should be used to request this instance. Takes priority over instance_startup_params and host_type"
+            "description": "Instance request template to build the instance from. Fields set on this request override the template's values: custom_data is merged into the template's custom_data, and every other field (such as instance_startup_params and host_type) replaces the template's value. An overriding instance_startup_params is not checked against the template's map selection list."
           },
           "host_player_uuid": {
             "type": "string",
@@ -8675,6 +8909,70 @@
         "title": "JoinParams",
         "description": "Parameters provided by the allocation system or an instance on how to connect"
       },
+      "JoinTokenPublicKey": {
+        "properties": {
+          "kid": {
+            "type": "string",
+            "title": "Kid",
+            "description": "Key ID - see https://datatracker.ietf.org/doc/html/rfc7517#section-4.5"
+          },
+          "kty": {
+            "type": "string",
+            "title": "Kty",
+            "description": "Key Type - see https://datatracker.ietf.org/doc/html/rfc7517#section-4.1"
+          },
+          "n": {
+            "type": "string",
+            "title": "N",
+            "description": "Modulus - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.3.1"
+          },
+          "e": {
+            "type": "string",
+            "title": "E",
+            "description": "Exponent - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.3.1"
+          },
+          "crv": {
+            "type": "string",
+            "title": "Crv",
+            "description": "Curve - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.2.1.1 and https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
+          },
+          "x": {
+            "type": "string",
+            "title": "X",
+            "description": "X coordinate of an EC key, or the public key of an OKP key - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.2.1.2 and https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
+          },
+          "y": {
+            "type": "string",
+            "title": "Y",
+            "description": "Y coordinate of an EC key - see https://www.rfc-editor.org/rfc/rfc7518.html#section-6.2.1.3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kid",
+          "kty"
+        ],
+        "title": "JoinTokenPublicKey",
+        "description": "Public key for verifying instance join tokens\n\nThis is in the JWK format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-4\n\nWhich other members a key has depends on its `kty`: an `OKP` key has `crv` and `x`; an `EC` key has `crv`, `x` and `y`;\nan `RSA` key has `n` and `e`. Members that do not apply to a key's type are left out of the response. Keys are currently\nalways `OKP` with the `Ed25519` curve. Ignore keys of a type that you do not support."
+      },
+      "JoinTokenPublicKeyList": {
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/JoinTokenPublicKey"
+            },
+            "type": "array",
+            "title": "Keys",
+            "description": "List of public keys for verifying instance join tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "title": "JoinTokenPublicKeyList",
+        "description": "List of public keys for verifying instance join tokens\n\nThis is in the JWK Set format as defined in https://datatracker.ietf.org/doc/html/rfc7517#section-5"
+      },
       "MMRGroupingMethod": {
         "type": "string",
         "enum": [
@@ -8702,7 +9000,7 @@
         "properties": {
           "map_game_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Map Game Id",
             "description": "ID to uniquely identify this map game",
             "default": 0
@@ -8719,8 +9017,8 @@
           },
           "selection_chance": {
             "type": "number",
-            "maximum": 100.0,
-            "minimum": 0.0,
+            "maximum": 100,
+            "minimum": 0,
             "title": "Selection Chance",
             "description": "Chance that this map will get selected in a rotation list",
             "default": 0
@@ -8763,8 +9061,8 @@
           },
           "map_weight": {
             "type": "number",
-            "maximum": 100.0,
-            "minimum": 0.0,
+            "maximum": 100,
+            "minimum": 0,
             "title": "Map Weight",
             "description": "Chance that this map will get selected in a rotation list"
           },
@@ -9176,7 +9474,7 @@
           "ticket_added_unix_time": {
             "additionalProperties": {
               "type": "number",
-              "minimum": 0.0
+              "minimum": 0
             },
             "type": "object",
             "title": "Ticket Added Unix Time",
@@ -9407,7 +9705,7 @@
           },
           "passed_queue_time_seconds": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Passed Queue Time Seconds",
             "description": "Artificial queue time in seconds that was added to the ticket to simulate higher priority"
           }
@@ -9479,7 +9777,7 @@
           "ticket_wait_seconds": {
             "additionalProperties": {
               "type": "integer",
-              "minimum": 0.0
+              "minimum": 0
             },
             "type": "object",
             "title": "Ticket Wait Seconds",
@@ -9541,7 +9839,7 @@
           },
           "cursor": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Cursor",
             "description": "Cursor to continue iterating through players in a session. 0 means we have returned the last entry"
           }
@@ -9802,8 +10100,8 @@
           },
           "max_players": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Max Players",
             "description": "The maximum number of players that can be a part of this platform session"
           },
@@ -9854,7 +10152,7 @@
           },
           "deserter_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Deserter Count",
             "description": "The number of times a player has deserted before the expiration",
             "default": 0
@@ -9887,7 +10185,7 @@
         "properties": {
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Which team the invited players should prioritize being put on"
           },
@@ -9919,7 +10217,7 @@
         "properties": {
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Which team the player should be moved to"
           }
@@ -10267,7 +10565,7 @@
           },
           "passed_queue_time_seconds": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Passed Queue Time Seconds",
             "description": "Argument to artifcially add queue time to a ticket. Older tickets are considered for lower quaulity matches. This can be used to get faster matches at the expense of quality, or to restore a session's place in queue after a failure",
             "default": 0
@@ -10411,7 +10709,7 @@
           },
           "sort_order": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Sort Order",
             "description": "The sorting priority order for this region"
           },
@@ -10449,7 +10747,7 @@
           },
           "cursor": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Cursor",
             "description": "Cursor to continue iterating through enabled regions. Non 0 cursor in the response means there are more regions. Pass the returned cursor up on a subsequent call to continue. A 0 cursor in the response means you have reached the end"
           }
@@ -10558,7 +10856,7 @@
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Which team the player is one"
           },
@@ -10988,7 +11286,7 @@
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Which team the player should be on"
           },
@@ -11035,7 +11333,7 @@
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Which team the player joined"
           },
@@ -11104,14 +11402,14 @@
           },
           "max_size": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Max Size",
             "description": "Maximum number of players allowed on this team"
           },
           "team_id": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Team Id",
             "description": "Which team this is"
           },
@@ -11255,16 +11553,16 @@
           },
           "num_teams": {
             "type": "integer",
-            "maximum": 50.0,
-            "minimum": 1.0,
+            "maximum": 50,
+            "minimum": 1,
             "title": "Num Teams",
             "description": "The number of teams this session type can have",
             "default": 1
           },
           "players_per_team": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Players Per Team",
             "description": "The number of players that can be on each team",
             "default": 4
@@ -11319,7 +11617,7 @@
           },
           "player_culling_timeout": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Player Culling Timeout",
             "description": "How many seconds must pass with a player not querying a session before they get culled. If unset or 0, then players will not be culled"
           }
@@ -11431,8 +11729,8 @@
         "properties": {
           "max_size": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Max Size",
             "description": "Maximum number of players for this team"
           },
